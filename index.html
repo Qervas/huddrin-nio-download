@@ -4,457 +4,652 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="huddrin-release-repo" content="Qervas/huddrin-nio-download" />
-  <title>Huddrin NIO — Say it messy. Read it clear.</title>
-  <meta name="description" content="Local-first voice, reading and writing companion. Typeless cleans up what you say in your own language; Immersion helps in the one you are learning. Linux, Windows, your browser and Android. No account, no cloud relay." />
+  <title>Huddrin — Say it messy. Read it clear.</title>
+  <meta name="description" content="Talk the way you think and clean text lands in the app you are using, on your computer and your phone, in 12 languages. Local AI, no account. Linux, Windows, Android, Chrome and Firefox." />
+  <meta name="theme-color" content="#090b0f" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090b0f'/%3E%3Cpath d='M18 40c4-10 9-15 14-15s10 5 14 15' stroke='%233ee0a2' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='18' r='5' fill='%233ee0a2'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #090b10;
-      --bg-2: #10151c;
-      --ink: #f3efe6;
-      --muted: #a7b0bd;
-      --line: rgba(243, 239, 230, 0.12);
+      --bg: #090b0f;
+      --bg-1: #0d1117;
+      --bg-2: #121821;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-2: rgba(255, 255, 255, 0.14);
+      --text: #eef1f5;
+      --muted: #9aa5b4;
+      --dim: #6c7685;
       --accent: #3ee0a2;
-      --accent-ink: #06281c;
-      --warn: #f0c674;
-      color-scheme: dark;
+      --accent-ink: #04261a;
+      --accent-soft: rgba(62, 224, 162, 0.12);
+      --radius: 20px;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, "Noto Sans CJK JP", "Noto Sans Arabic", sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background:
-        radial-gradient(900px 420px at 88% -10%, rgba(62, 224, 162, 0.16), transparent 60%),
-        radial-gradient(700px 380px at -10% 16%, rgba(120, 162, 255, 0.08), transparent 55%),
-        var(--bg);
-      color: var(--ink);
-      font-family: ui-sans-serif, system-ui, sans-serif;
-      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      font: 17px/1.6 var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
     a { color: inherit; }
-    .skip {
-      position: absolute;
-      left: 12px;
-      top: -40px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      padding: 8px 12px;
-      z-index: 5;
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 8px; z-index: 10; }
+    .skip:focus { left: 8px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+    /* Top bar */
+    header.top { position: sticky; top: 0; z-index: 5; backdrop-filter: blur(14px); background: rgba(9, 11, 15, 0.72); border-bottom: 1px solid transparent; transition: border-color .2s; }
+    header.top.scrolled { border-bottom-color: var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; font-size: 18px; }
+    .brand svg { width: 28px; height: 28px; }
+    .bar nav { display: flex; gap: 28px; align-items: center; }
+    .bar nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+    .bar nav a:hover { color: var(--text); }
+    .bar nav a.cta { color: var(--accent-ink); background: var(--accent); padding: 8px 16px; border-radius: 999px; font-weight: 650; }
+    @media (max-width: 720px) { .bar nav a:not(.cta) { display: none; } }
+
+    /* Hero */
+    .hero { position: relative; padding: 72px 0 40px; }
+    .hero::before {
+      content: ""; position: absolute; inset: -120px 0 auto; height: 620px; pointer-events: none;
+      background: radial-gradient(600px 320px at 78% 30%, rgba(62, 224, 162, 0.16), transparent 70%),
+                  radial-gradient(500px 300px at 10% 0%, rgba(90, 120, 255, 0.10), transparent 70%);
     }
-    .skip:focus { top: 12px; }
-    header, main, footer { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 22px 0 8px;
+    .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid rgba(62, 224, 162, 0.25); padding: 5px 12px; border-radius: 999px; }
+    h1 { font-size: clamp(46px, 6.4vw, 84px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 800; margin: 22px 0 22px; }
+    h1 .soft { color: var(--muted); }
+    .lede { font-size: clamp(18px, 1.6vw, 21px); color: var(--muted); max-width: 32em; margin: 0 0 32px; }
+    .lede b { color: var(--text); font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 999px; font-weight: 650; font-size: 16px; text-decoration: none; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03); color: var(--text); cursor: pointer; transition: transform .15s, background .15s, border-color .15s; }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255, 255, 255, 0.28); }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 10px 40px -10px rgba(62, 224, 162, 0.55); }
+    .btn.primary:hover { background: #57e8b1; }
+    .btn svg { width: 20px; height: 20px; }
+    .fine { margin-top: 16px; font-size: 14px; color: var(--dim); }
+
+    /* Demo card */
+    .demo { position: relative; background: linear-gradient(180deg, var(--bg-2), var(--bg-1)); border: 1px solid var(--line-2); border-radius: 24px; padding: 22px; box-shadow: 0 40px 100px -40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.02) inset; }
+    .pill { display: flex; align-items: center; gap: 12px; background: #000; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; width: fit-content; margin: 0 auto 22px; }
+    .pill .dot { width: 9px; height: 9px; border-radius: 50%; background: #ff5d6c; box-shadow: 0 0 12px #ff5d6c; }
+    .pill .lbl { font-size: 14px; font-weight: 600; }
+    .bars { display: flex; gap: 3px; align-items: center; height: 18px; }
+    .bars i { display: block; width: 3px; border-radius: 2px; background: var(--accent); animation: bar 1.1s ease-in-out infinite; }
+    .bars i:nth-child(1) { height: 6px; animation-delay: -.2s } .bars i:nth-child(2) { height: 14px; animation-delay: -.5s }
+    .bars i:nth-child(3) { height: 9px; animation-delay: -.1s } .bars i:nth-child(4) { height: 16px; animation-delay: -.7s }
+    .bars i:nth-child(5) { height: 7px; animation-delay: -.3s }
+    @keyframes bar { 0%, 100% { transform: scaleY(.45) } 50% { transform: scaleY(1) } }
+    .pill .lang { font: 600 12px var(--mono); color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 6px; }
+    .said, .typed { border-radius: 16px; padding: 16px 18px; }
+    .said { background: rgba(255, 255, 255, 0.025); border: 1px dashed var(--line-2); }
+    .said .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); font-weight: 600; margin-bottom: 6px; }
+    .said p { margin: 0; font-size: 18px; line-height: 1.5; color: var(--muted); min-height: 1.5em; }
+    .said .f, .said .x { text-decoration: line-through; text-decoration-color: rgba(255, 93, 108, 0.7); text-decoration-thickness: 2px; color: var(--dim); }
+    .arrow { display: flex; justify-content: center; padding: 10px 0; color: var(--accent); }
+    .arrow svg { width: 22px; height: 22px; }
+    .typed { background: var(--accent-soft); border: 1px solid rgba(62, 224, 162, 0.3); }
+    .typed .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+    .typed p { margin: 0; font-size: 22px; line-height: 1.4; font-weight: 600; min-height: 1.4em; }
+    .fade { transition: opacity .35s ease, transform .35s ease; }
+    .fade.out { opacity: 0; transform: translateY(4px); }
+    .langs-mini { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 18px; }
+    .langs-mini button { font: 600 12px var(--mono); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; cursor: pointer; }
+    .langs-mini button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+
+    /* Language strip */
+    .strip { padding: 40px 0 24px; text-align: center; }
+    .strip h2 { font-size: 15px; font-weight: 600; color: var(--muted); margin: 0 0 18px; letter-spacing: 0; }
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .chips span { border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); padding: 8px 16px; border-radius: 999px; font-size: 16px; }
+
+    /* Features */
+    section { scroll-margin-top: 80px; }
+    .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 80px 0; border-top: 1px solid var(--line); }
+    .feature.flip .copy { order: 2; }
+    .feature h2 { font-size: clamp(34px, 4vw, 52px); letter-spacing: -0.035em; line-height: 1.04; margin: 14px 0 18px; font-weight: 800; }
+    .feature .tag { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+    .feature p.big { font-size: 19px; color: var(--muted); margin: 0 0 24px; max-width: 30em; }
+    .points { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .points li { display: flex; gap: 12px; align-items: flex-start; color: var(--text); }
+    .points li svg { flex: none; width: 22px; height: 22px; color: var(--accent); margin-top: 2px; }
+    .points li span { color: var(--muted); }
+    .points li b { color: var(--text); font-weight: 600; }
+    .panel { background: linear-gradient(180deg, var(--bg-2), var(--bg-1)); border: 1px solid var(--line-2); border-radius: 24px; padding: 28px; }
+
+    /* Typeless panel */
+    .keys { display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 22px; color: var(--dim); font-weight: 600; }
+    kbd { font: 600 15px var(--sans); color: var(--text); background: linear-gradient(180deg, #1c2430, #141a23); border: 1px solid var(--line-2); border-bottom-width: 3px; border-radius: 10px; padding: 8px 14px; min-width: 44px; text-align: center; }
+    .app { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0a0d12; }
+    .app .chrome { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    .app .chrome i { width: 10px; height: 10px; border-radius: 50%; background: #2a313c; }
+    .app .chrome b { margin-left: 8px; font-size: 12px; color: var(--dim); font-weight: 600; }
+    .app .body { padding: 18px; }
+    .msg { background: #1b2430; border-radius: 14px 14px 14px 4px; padding: 10px 14px; width: fit-content; max-width: 85%; font-size: 15px; color: var(--muted); margin-bottom: 14px; }
+    .compose { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; font-size: 16px; }
+    .compose .caret { width: 2px; height: 20px; background: var(--accent); animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0 } }
+    .landed { display: flex; gap: 6px; align-items: flex-start; margin-top: 12px; font-size: 13px; color: var(--dim); }
+    .landed svg { flex: none; color: var(--accent); margin-top: 2px; }
+
+    /* Immersion panel */
+    .read { font-size: 24px; line-height: 1.6; margin: 0 0 18px; }
+    .read mark { background: var(--accent-soft); color: var(--accent); border-bottom: 2px solid var(--accent); border-radius: 4px; padding: 0 3px; }
+    .card { border: 1px solid var(--line-2); background: #0a0d12; border-radius: 16px; padding: 18px 20px; position: relative; }
+    .card::before { content: ""; position: absolute; top: -8px; left: 36px; width: 14px; height: 14px; background: #0a0d12; border-left: 1px solid var(--line-2); border-top: 1px solid var(--line-2); transform: rotate(45deg); }
+    .card .w { font-size: 22px; font-weight: 700; }
+    .card .rd { font-size: 14px; color: var(--dim); margin-left: 8px; font-weight: 500; }
+    .card .m { margin: 6px 0 10px; color: var(--text); }
+    .card .hook { font-size: 15px; color: var(--muted); border-left: 2px solid var(--accent); padding-left: 10px; }
+    .card .tr { margin-top: 12px; font-size: 14px; color: var(--dim); }
+    .tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tabs button { font: 600 14px var(--sans); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+    .tabs button[aria-selected="true"] { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Phone panel */
+    .phone-wrap { display: flex; justify-content: center; }
+    .phone { width: 300px; border-radius: 40px; padding: 12px; background: #000; border: 1px solid var(--line-2); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8); }
+    .screen { border-radius: 30px; overflow: hidden; background: #0b0e13; display: flex; flex-direction: column; height: 560px; }
+    .screen .status { display: flex; justify-content: space-between; padding: 12px 22px 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .screen .chat { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+    .bubble { max-width: 82%; padding: 9px 13px; border-radius: 18px; font-size: 14px; line-height: 1.4; }
+    .bubble.them { background: #1b2430; color: var(--muted); border-bottom-left-radius: 6px; }
+    .draft { border: 1px solid var(--line-2); border-radius: 18px; padding: 10px 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .draft .before { color: var(--dim); text-decoration: line-through; text-decoration-color: rgba(255, 93, 108, .7); }
+    .kb { background: #151b24; padding: 8px 6px 12px; }
+    .kb .tool { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 8px; }
+    .kb .tool span { font-size: 12px; font-weight: 700; color: var(--muted); padding: 5px 10px; border-radius: 8px; }
+    .kb .tool span.on { color: var(--accent-ink); background: var(--accent); }
+    .kb .sugg { display: flex; justify-content: space-around; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 0; margin-bottom: 8px; font-size: 13px; color: var(--text); }
+    .kb .row { display: flex; justify-content: center; gap: 4px; margin-bottom: 6px; }
+    .kb .row i { display: block; width: 23px; height: 34px; border-radius: 6px; background: #232c39; font: 600 13px/34px var(--sans); font-style: normal; text-align: center; color: var(--text); }
+    .kb .row i.w { width: 120px; }
+    .kb .row i.m { width: 36px; background: #1b222d; }
+
+    /* Privacy */
+    .privacy { margin: 40px 0 0; border: 1px solid rgba(62, 224, 162, 0.25); background: radial-gradient(700px 260px at 50% 0%, rgba(62, 224, 162, 0.12), transparent 70%), var(--bg-1); border-radius: 28px; padding: 56px 48px; text-align: center; }
+    .privacy h2 { font-size: clamp(32px, 4vw, 48px); letter-spacing: -0.035em; margin: 0 0 12px; font-weight: 800; }
+    .privacy > p { color: var(--muted); font-size: 19px; margin: 0 auto 36px; max-width: 34em; }
+    .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left; }
+    .three div { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+    .three svg { width: 26px; height: 26px; color: var(--accent); }
+    .three h3 { margin: 12px 0 6px; font-size: 18px; }
+    .three p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Downloads */
+    .downloads { padding: 96px 0 40px; }
+    .downloads .head { text-align: center; margin-bottom: 40px; }
+    .downloads h2 { font-size: clamp(36px, 4.4vw, 56px); letter-spacing: -0.04em; margin: 0 0 10px; font-weight: 800; }
+    .downloads .head p { color: var(--muted); font-size: 18px; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .dl { min-width: 0; display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--line-2); border-radius: 20px; padding: 24px; background: var(--bg-1); }
+    .dl.mine { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, 0 20px 60px -30px rgba(62, 224, 162, 0.5); }
+    .dl .top { display: flex; align-items: center; gap: 14px; }
+    .dl .ico { width: 44px; height: 44px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); display: grid; place-items: center; }
+    .dl .ico svg { width: 24px; height: 24px; color: var(--text); }
+    .dl h3 { margin: 0; font-size: 19px; }
+    .dl .meta { font-size: 14px; color: var(--dim); }
+    .dl .btn { height: 46px; justify-content: center; margin-top: auto; }
+    .dl .btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+    .dl .note { font-size: 13px; color: var(--dim); margin: -4px 0 0; }
+    .cmd { display: flex; align-items: center; gap: 8px; background: #000; border: 1px solid var(--line); border-radius: 12px; padding: 4px 4px 4px 12px; }
+    .cmd code { font: 13px var(--mono); color: var(--muted); white-space: nowrap; overflow-x: auto; flex: 1; scrollbar-width: none; }
+    .cmd button { flex: none; font: 600 13px var(--sans); color: var(--text); background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+    .after { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: center; margin-top: 28px; font-size: 14px; color: var(--dim); }
+    .after a { color: var(--muted); }
+
+    footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 28px 0 40px; color: var(--dim); font-size: 14px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .feature { grid-template-columns: 1fr; gap: 40px; }
+      .feature.flip .copy { order: 0; }
+      .feature { padding: 64px 0; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .three { grid-template-columns: 1fr; }
+      .privacy { padding: 40px 22px; }
     }
-    .mark { display: flex; gap: 10px; align-items: center; font-weight: 700; letter-spacing: -0.03em; }
-    .mark svg { display: block; }
-    nav { display: flex; gap: 18px; font-size: 14px; color: var(--muted); }
-    nav a { text-decoration: none; }
-    nav a:hover { color: var(--ink); }
-    .hero { padding: 54px 0 28px; }
-    .kicker {
-      color: var(--accent);
-      font-size: 13px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      margin: 0 0 14px;
+    @media (max-width: 600px) {
+      body { font-size: 16px; }
+      .hero { padding-top: 44px; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .demo, .panel { padding: 18px; }
+      .btn { height: 50px; }
+      .phone { width: 270px; }
+      .screen { height: 520px; }
+      .kb .row i { width: 20px; }
+      .kb .row i.w { width: 104px; }
+      .read { font-size: 21px; }
     }
-    h1 {
-      font-family: "Iowan Old Style", Palatino, Georgia, serif;
-      font-size: clamp(42px, 6vw, 76px);
-      line-height: 0.96;
-      font-weight: 560;
-      letter-spacing: -0.035em;
-      margin: 0 0 18px;
-      max-width: 14ch;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
-    .lede { max-width: 46rem; color: var(--muted); font-size: 18px; margin: 0 0 28px; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .btn, button.btn {
-      appearance: none;
-      border: 1px solid var(--line);
-      background: var(--bg-2);
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 12px 18px;
-      font: inherit;
-      font-size: 15px;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
-    .btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
-    .meta { color: var(--muted); font-size: 13px; min-height: 1.2em; }
-    section { padding: 28px 0; }
-    h2 {
-      font-family: "Iowan Old Style", Palatino, Georgia, serif;
-      font-size: 34px;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      margin: 0 0 8px;
-    }
-    .sub { color: var(--muted); margin: 0 0 18px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    article {
-      background: rgba(16, 21, 28, 0.86);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 18px 18px 16px;
-      min-height: 160px;
-    }
-    article h3 { margin: 10px 0 6px; font-size: 17px; letter-spacing: -0.02em; }
-    article p { margin: 0; color: var(--muted); font-size: 14.5px; }
-    .glyph { width: 28px; height: 28px; color: var(--accent); }
-    .modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .modes article { min-height: 0; }
-    .modes .tag { display: inline-block; color: var(--accent); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
-    .modes h3 { font-size: 20px; }
-    .privacy {
-      border-radius: 22px;
-      padding: 22px;
-      background: linear-gradient(180deg, rgba(62, 224, 162, 0.1), rgba(16, 21, 28, 0.4));
-      border: 1px solid rgba(62, 224, 162, 0.28);
-    }
-    .privacy strong { color: var(--ink); }
-    .privacy p { max-width: 72ch; }
-    .cmd {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      background: #07090d;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px 12px 12px 14px;
-      margin: 14px 0;
-    }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
-    .downloads { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .demo-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .demo-stage {
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 18px;
-      background: rgba(16, 21, 28, 0.86);
-    }
-    .demo-stage p { color: var(--muted); margin: 12px 0 0; }
-    .mock-island, .mock-phone {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: #07090d;
-      border: 1px solid var(--line);
-    }
-    .mock-island { flex-wrap: wrap; }
-    .mock-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--accent); }
-    .mock-bars { display: inline-flex; gap: 3px; align-items: flex-end; height: 16px; }
-    .mock-bars i { display: block; width: 3px; background: var(--accent); border-radius: 2px; animation: rise 900ms ease-in-out infinite alternate; }
-    .mock-bars i:nth-child(1) { height: 5px; }
-    .mock-bars i:nth-child(2) { height: 11px; animation-delay: 120ms; }
-    .mock-bars i:nth-child(3) { height: 16px; animation-delay: 240ms; }
-    .mock-bars i:nth-child(4) { height: 9px; animation-delay: 80ms; }
-    .mock-bars i:nth-child(5) { height: 6px; animation-delay: 200ms; }
-    .mock-phone { flex-direction: column; align-items: stretch; }
-    .mock-keys { color: var(--accent); font-weight: 700; }
-    .mock-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .mock-chips span { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-    .mock-chips span.on { border-color: rgba(62, 224, 162, 0.5); color: var(--ink); background: rgba(62, 224, 162, 0.12); }
-    .mock-lens { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #07090d; border: 1px solid var(--line); }
-    .mock-lens mark { background: rgba(62, 224, 162, 0.22); color: var(--ink); border-radius: 6px; padding: 1px 4px; }
-    .mock-peek { align-self: flex-start; max-width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid rgba(62, 224, 162, 0.28); font-size: 14px; }
-    .mock-peek b { color: var(--accent); }
-    .mock-peek small { display: block; color: var(--muted); font-size: 13px; }
-    @keyframes rise { from { transform: scaleY(0.45); } to { transform: scaleY(1); } }
-    .dl {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 16px;
-      border-radius: 16px;
-      border: 1px solid var(--line);
-      text-decoration: none;
-      background: var(--bg-2);
-    }
-    .dl b { font-size: 16px; }
-    .dl span { color: var(--muted); font-size: 13px; }
-    footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
-    @media (max-width: 800px) {
-      .grid, .downloads, .modes { grid-template-columns: 1fr; }
-      nav { display: none; }
-      .cmd { flex-direction: column; align-items: stretch; }
-    }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   </style>
 </head>
 <body>
-  <a class="skip" href="#downloads">Skip to downloads</a>
-  <header>
-    <div class="mark">
-      <svg width="28" height="28" viewBox="0 0 128 128" aria-hidden="true">
-        <rect width="128" height="128" rx="28" fill="#0F172A"/>
-        <path d="M28 86 C46 50 82 50 100 86" fill="none" stroke="#3ee0a2" stroke-width="11" stroke-linecap="round"/>
-        <circle cx="64" cy="40" r="11" fill="#3ee0a2"/>
-      </svg>
-      Huddrin
+  <a class="skip" href="#download">Skip to downloads</a>
+
+  <header class="top" id="top">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="Huddrin home">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#121821"/><path d="M18 40c4-10 9-15 14-15s10 5 14 15" stroke="#3ee0a2" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="32" cy="18" r="5" fill="#3ee0a2"/></svg>
+        Huddrin
+      </a>
+      <nav aria-label="Main">
+        <a href="#speak">Speak</a>
+        <a href="#learn">Learn</a>
+        <a href="#phone">Phone</a>
+        <a href="#privacy">Privacy</a>
+        <a class="cta" href="#download">Download</a>
+      </nav>
     </div>
-    <nav>
-      <a href="#modes">Modes</a>
-      <a href="#product">Product</a>
-      <a href="#privacy">Privacy</a>
-      <a href="#downloads">Download</a>
-    </nav>
   </header>
+
   <main>
-    <div class="hero">
-      <p class="kicker">Huddrin NIO 0.3 · Neural Input / Output</p>
-      <h1>Say it messy. Read it clear.</h1>
-      <p class="lede">Speak or type roughly, and clean text lands in the app you are using, on your PC and on your phone. Have any page, caption or photo read aloud or explained. Do it in your own language, or in one you are living in. No account, no cloud relay: one local Brain on your computer, and the phone can work on its own.</p>
-      <div class="row">
-        <a class="btn primary" id="hero-linux" href="#downloads">Get Huddrin for Linux</a>
-        <a class="btn" id="hero-windows" href="#downloads">Windows</a>
-        <a class="btn" id="hero-android" href="#downloads">Android</a>
-      </div>
-      <p class="meta" id="release-meta">Looking up the latest release…</p>
-    </div>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Your voice, in 12 languages</span>
+          <h1>Say it messy.<br /><span class="soft">Read it</span> clear.</h1>
+          <p class="lede">Talk the way you think, and <b>clean text lands in the app you're using</b>, on your computer and your phone. Living in a new language? Huddrin explains any word, right where you meet it. <b>No account, and by default nothing leaves your devices.</b></p>
+          <div class="actions">
+            <a class="btn primary" id="hero-dl" href="#download">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+              <span id="hero-dl-label">Download Huddrin</span>
+            </a>
+            <a class="btn" href="#download">All platforms</a>
+          </div>
+          <p class="fine" id="hero-fine">Free · Linux, Windows, Android, Chrome and Firefox</p>
+        </div>
 
-    <section id="modes">
-      <h2>Two modes, one engine</h2>
-      <p class="sub">Pick one in Settings, on the desktop or in the phone's first-run cards. Everything below works in both.</p>
-      <div class="modes">
-        <article>
+        <div class="demo" aria-label="Example: messy speech becomes clean text">
+          <div class="pill" aria-hidden="true">
+            <span class="dot"></span><span class="lbl">Listening</span>
+            <span class="bars"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="lang" id="demo-code">EN</span>
+          </div>
+          <div class="said">
+            <div class="k">What you said</div>
+            <p class="fade" id="demo-said"></p>
+          </div>
+          <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m0 0l-6-6m6 6l6-6"/></svg></div>
+          <div class="typed">
+            <div class="k">What gets typed</div>
+            <p class="fade" id="demo-typed"></p>
+          </div>
+          <div class="langs-mini" id="demo-langs" role="group" aria-label="Pick a language for the example"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="strip" aria-labelledby="langs-title">
+      <div class="wrap">
+        <h2 id="langs-title">Speak one, learn another, in any direction</h2>
+        <div class="chips">
+          <span lang="en">English</span><span lang="fr">Français</span><span lang="es">Español</span><span lang="de">Deutsch</span>
+          <span lang="it">Italiano</span><span lang="pt">Português</span><span lang="nl">Nederlands</span><span lang="ru">Русский</span>
+          <span lang="ar" dir="rtl">العربية</span><span lang="ja">日本語</span><span lang="zh">中文</span><span lang="ko">한국어</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="feature" id="speak" aria-labelledby="speak-title">
+        <div class="copy">
           <span class="tag">Typeless</span>
-          <h3>Clean up what you say, in the same language</h3>
-          <p>Talk the way you think. Fillers, false starts and self-corrections come out, your own words stay. English stays English, Japanese stays Japanese, Arabic stays Arabic. Learning is off. On the phone it is "Just clean up my English".</p>
-        </article>
-        <article>
+          <h2 id="speak-title">Speak.<br />It types.</h2>
+          <p class="big">Press a shortcut or tap the mic and just talk. The ums, restarts and second thoughts come out. Your own words stay.</p>
+          <ul class="points">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Any app.</b> The text lands where your cursor is: chat, email, docs.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Polish anything.</b> Highlight rough text and get it back clean.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Fast.</b> With a graphics card, a short sentence is ready in well under a second.</span></li>
+          </ul>
+        </div>
+        <div class="panel" aria-hidden="true">
+          <div class="keys"><kbd>Meta</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></div>
+          <div class="app">
+            <div class="chrome"><i></i><i></i><i></i><b>Team chat</b></div>
+            <div class="body">
+              <div class="msg">Are we still on for the review?</div>
+              <div class="compose"><span>Yes! Can we move it to four? I'll bring the numbers.</span><span class="caret"></span></div>
+              <div class="landed"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Typed from: "uh yeah yes, can we, um, move it to three, no, four? and I'll, I'll bring the numbers"</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature flip" id="learn" aria-labelledby="learn-title">
+        <div class="copy">
           <span class="tag">Immersion</span>
-          <h3>Help in the language you are learning</h3>
-          <p>Twelve languages, in any direction: English, French, Spanish, German, Italian, Portuguese, Dutch, Russian, Arabic, Japanese, Chinese and Korean. Pick the one you speak and the one you are learning. Tap or hover a word for a plain meaning and a hook that sticks, write a draft in the language you are learning, and let the words you meet again graduate on their own. No flashcards.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="product">
-      <h2>What sits on your devices</h2>
-      <p class="sub">No account. No model weights in the download: models fetch to your own machine when you ask.</p>
-      <div class="grid">
-        <article>
-          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-          <h3>Typeless on the desktop</h3>
-          <p>Press Meta+Alt+D, speak, and the clean sentence is pasted into the window you were typing in. On KDE Plasma and GNOME (Wayland) the pill presses Ctrl+V through the desktop portal, so AZERTY and Dvorak work too. Meta+Alt+V polishes the highlighted text in any app. If nothing can paste, your words stay on the clipboard.</p>
-        </article>
-        <article>
-          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>
-          <h3>Clean text you can trust</h3>
-          <p>A Whisper transcript that is already clean is pasted as heard, with no model call. The rest goes through a lean local cleanup: 58 of 60 cases on a fixed eval, up from 38. A cleanup that fails or is cut short pastes your raw words, never half a sentence, and your old clipboard comes back only after a confirmed paste.</p>
-        </article>
-        <article>
-          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
-          <h3>The phone keyboard</h3>
-          <p>A 57k-word lexicon (English and French so far) that follows the language of your sentence. Glide typing (93.0% top-1 on 2,000 usage-weighted words, synthetic gestures), next-word chips learned only on the phone, and autocorrect that leaves real words alone. Polish and Read are off in password, email and URL fields.</p>
-        </article>
-        <article>
-          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-          <h3>Camera Lens, offline</h3>
-          <p>Point at a menu or a sign: the phone reads it in about half a second. Tap a word for its meaning; French words answer instantly from a 20,752-entry glossary built into the app ("allions → aller"), with no network. Then your PC or the on-device model explains it in this sentence.</p>
-        </article>
-        <article>
-          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
-          <h3>On-device AI</h3>
-          <p>LiteRT-LM runs Qwen3 0.6B (Fast, ~340 MB) or Gemma 4 E2B (Smart, ~2.3 GB) on the phone, on the GPU with a CPU fallback. Replies stream as they are written. Paired, your PC answers; when the PC is gone, the phone takes over at once instead of waiting out a timeout.</p>
-        </article>
-        <article>
-          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
-          <h3>Live Voice</h3>
-          <p>Talk to it like a person. A turn is one round trip: local Whisper, then a streamed reply, and each sentence is spoken as soon as it is complete. Hands-free ends your turn after 800 ms of quiet. Without the PC, the phone answers on its own.</p>
-        </article>
-        <article>
-          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
-          <h3>Dyslexia Reading Clarity</h3>
-          <p>Karaoke read-aloud in a dyslexia-friendly or hyperlegible typeface. Voices: Kokoro-82M and Piper on the PC, Phonon on the phone, or the system voice, so the phone can still speak when the PC is asleep.</p>
-        </article>
-        <article>
-          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/></svg>
-          <h3>Dynamic Island pill &amp; Live Captions</h3>
-          <p>A GTK4 pill on the top edge that hides itself. It holds dictation with a live mic meter and a quick ask, and shows Live Captions of what your computer plays, transcribed by local Whisper in your languages.</p>
-        </article>
-        <article>
-          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
-          <h3>Browser &amp; anywhere else</h3>
-          <p>The browser extension suggests natural phrasing as you type, with a 5 s Undo and the browser's own Ctrl+Z. On the phone, select text in any app for Selection Lens. Windows pastes by itself too.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="demo">
-      <h2>See Huddrin in action</h2>
-      <p class="sub">Three quiet moments, sketched. Drop a recording in later; the page already shows the shape of each one.</p>
-      <div class="demo-tabs" role="tablist" aria-label="Demos">
-        <button type="button" class="btn primary" role="tab" id="tab-island" aria-controls="panel-island" data-demo="island" aria-selected="true">1. Desktop dictation</button>
-        <button type="button" class="btn" role="tab" id="tab-lens" aria-controls="panel-lens" data-demo="lens" aria-selected="false">2. Camera Lens, tap a word</button>
-        <button type="button" class="btn" role="tab" id="tab-keys" aria-controls="panel-keys" data-demo="keys" aria-selected="false">3. Glide &amp; next word</button>
-      </div>
-      <div class="demo-stage" id="panel-island" role="tabpanel" aria-labelledby="tab-island" data-demo-panel="island">
-        <div class="mock-island">
-          <span class="mock-dot"></span>
-          <strong>Listening</strong>
-          <span class="mock-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-          <span>um, let's meet at three, no, at four</span>
+          <h2 id="learn-title">Live in a language.<br />Don't study it.</h2>
+          <p class="big">Hover or tap any word, on a web page, in the captions of what you watch, or in a photo of a menu, and get a plain meaning plus a hook that sticks.</p>
+          <ul class="points">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>No flashcards.</b> Words you keep meeting graduate on their own.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Live captions</b> of anything your computer plays, in your languages.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Write in it.</b> Draft in the language you're learning and see it corrected.</span></li>
+          </ul>
         </div>
-        <p>Meta+Alt+D: the pill chimes and shows a live mic meter. What you said lands in your chat as "Let's meet at four." Press it again to stop.</p>
-      </div>
-      <div class="demo-stage" id="panel-lens" role="tabpanel" aria-labelledby="tab-lens" data-demo-panel="lens" hidden>
-        <div class="mock-lens">
-          <span>Nous <mark>allions</mark> au marché afin de trouver du pain.</span>
-          <div class="mock-peek"><b>allions → aller</b> · verb · imperfect of aller<small>to go · offline, from the glossary in the app</small></div>
+        <div class="panel">
+          <div class="tabs" role="tablist" aria-label="Example language" id="learn-tabs"></div>
+          <p class="read" id="learn-read"></p>
+          <div class="card" aria-live="polite">
+            <div><span class="w" id="learn-w"></span><span class="rd" id="learn-rd"></span></div>
+            <div class="m" id="learn-m"></div>
+            <div class="hook" id="learn-hook"></div>
+            <div class="tr" id="learn-tr"></div>
+          </div>
         </div>
-        <p>The phone reads the photo, then a tap on any word answers at once, offline. Expressions come first ("afin de"), and agreed forms read through their lemma.</p>
-      </div>
-      <div class="demo-stage" id="panel-keys" role="tabpanel" aria-labelledby="tab-keys" data-demo-panel="keys" hidden>
-        <div class="mock-phone">
-          <div class="mock-draft">Bonjour je suis content</div>
-          <div class="mock-chips" aria-hidden="true"><span class="on">content</span><span>comment</span></div>
+      </section>
+
+      <section class="feature" id="phone" aria-labelledby="phone-title">
+        <div class="copy">
+          <span class="tag">Android</span>
+          <h2 id="phone-title">Your phone too.</h2>
+          <p class="big">The Huddrin keyboard types, glides and polishes in every app. Point the camera at a sign and tap any word. Pair it with your computer, or let it work on its own.</p>
+          <ul class="points">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Polish</b> any message right in the keyboard.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Camera Lens</b> reads menus, signs and pages.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Works offline</b> with an AI model on the phone itself.</span></li>
+          </ul>
         </div>
-        <p>Glide reads the sentence too: after "Bonjour je suis", a glide of <em>content</em> gives content, not comment. After a space, next-word chips offer what you usually write next, learned only on the phone.</p>
-      </div>
-    </section>
+        <div class="phone-wrap" aria-hidden="true">
+          <div class="phone">
+            <div class="screen">
+              <div class="status"><span>9:41</span><span>Huddrin</span></div>
+              <div class="chat">
+                <div class="bubble them">Where are you? 😅</div>
+                <div class="draft"><span>On my way, sorry! Running five minutes late.</span></div>
+                <div style="font-size:12px;color:var(--dim);padding-left:6px">Polished from: <span class="before" style="color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(255,93,108,.7)">omw sry running like 5 min late</span></div>
+              </div>
+              <div class="kb">
+                <div class="tool"><span>🌐 EN</span><span class="on">✦ Polish</span><span>Read</span><span>🎤</span></div>
+                <div class="sugg"><span>late</span><span>later</span><span>lately</span></div>
+                <div class="row"><i>q</i><i>w</i><i>e</i><i>r</i><i>t</i><i>y</i><i>u</i><i>i</i><i>o</i><i>p</i></div>
+                <div class="row"><i>a</i><i>s</i><i>d</i><i>f</i><i>g</i><i>h</i><i>j</i><i>k</i><i>l</i></div>
+                <div class="row"><i class="m">⇧</i><i>z</i><i>x</i><i>c</i><i>v</i><i>b</i><i>n</i><i>m</i><i class="m">⌫</i></div>
+                <div class="row"><i class="m">?123</i><i class="m">,</i><i class="w"></i><i class="m">.</i><i class="m">↵</i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-    <section id="privacy">
-      <div class="privacy">
-        <h2>Local-first. No cloud relay.</h2>
-        <p>One Brain on your computer serves the desktop, the browser extension and the phone. The phone reaches it directly over your Wi-Fi, USB or Tailscale. There is no Huddrin server in between and no account, and only Huddrin's own extension may call the Brain. Models run locally by default (Ollama, Whisper and Kokoro on the PC, LiteRT-LM on the phone), or bring your own API key for a provider you already pay. Learned keyboard words and kept voice recordings stay out of cloud backups.</p>
-        <p>One exception, shown on screen when it applies: a phone without an on-device speech recognizer uses Android's default speech service, which may use Google. The public download is a compiled program. It contains no model weights and not the application source.</p>
-      </div>
-    </section>
+      <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Yours. Locally.</h2>
+        <p>Huddrin runs its AI on your own computer and phone. There is no Huddrin server in between, and nothing to sign up for.</p>
+        <div class="three">
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+            <h3>Stays on your devices</h3>
+            <p>By default your voice and text are processed by local AI. Nothing is uploaded.</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M3 3l18 18"/></svg>
+            <h3>No account</h3>
+            <p>Install it and start talking. Your phone pairs with your computer directly.</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0120 0M5 12a10 10 0 0114 0M8.5 15.5a5 5 0 017 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>
+            <h3>Works offline</h3>
+            <p>No internet needed once your models are downloaded, on the computer or the phone.</p>
+          </div>
+        </div>
+      </section>
 
-    <section id="downloads">
-      <h2>Download</h2>
-      <p class="sub" id="download-blurb">Release assets load from GitHub. Checksums ship as SHA256SUMS.txt.</p>
-      <div class="cmd">
-        <code id="linux-cmd">curl -fsSL …/install.sh | sh</code>
-        <button class="btn" id="copy-cmd" type="button">Copy</button>
-      </div>
-      <div class="downloads" id="download-list"></div>
-    </section>
+      <section class="downloads" id="download" aria-labelledby="download-title">
+        <div class="head">
+          <h2 id="download-title">Get Huddrin</h2>
+          <p id="dl-sub">Free. Start on your computer, then add your phone.</p>
+        </div>
+        <div class="grid">
+          <article class="dl" data-os="windows">
+            <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg></div>
+              <div><h3>Windows</h3><div class="meta" data-meta>Windows 10 and 11, 64-bit</div></div></div>
+            <a class="btn" data-asset="windows" href="#download" aria-disabled="true">Download</a>
+          </article>
+          <article class="dl" data-os="linux">
+            <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg></div>
+              <div><h3>Linux</h3><div class="meta" data-meta>x64 · KDE, GNOME and others</div></div></div>
+            <div class="cmd"><code id="linux-cmd">curl -fsSL https://OWNER.github.io/REPO/install.sh | sh</code><button type="button" id="copy-cmd">Copy</button></div>
+            <a class="btn" data-asset="linux" href="#download" aria-disabled="true">Download tarball</a>
+          </article>
+          <article class="dl" data-os="android">
+            <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></div>
+              <div><h3>Android</h3><div class="meta" data-meta>Android 8 and newer</div></div></div>
+            <p class="note">Open the file on your phone and allow the install when asked.</p>
+            <a class="btn" data-asset="android" href="#download" aria-disabled="true">Download APK</a>
+          </article>
+          <article class="dl" data-os="chrome">
+            <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5h8.2M9 13.8L4.9 6.7M15 13.8l-4.1 7.1"/></svg></div>
+              <div><h3>Chrome extension</h3><div class="meta" data-meta>Chrome, Edge, Brave</div></div></div>
+            <p class="note">Unzip, open chrome://extensions, turn on Developer mode, then Load unpacked.</p>
+            <a class="btn" data-asset="chrome" href="#download" aria-disabled="true">Download .zip</a>
+          </article>
+          <article class="dl" data-os="firefox">
+            <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7 7c3-2 8-1.5 10 2.5-2-1-4-.5-5 1 2 0 3.5 1.5 3 3.5-1 3-5 3.5-7 1.5"/></svg></div>
+              <div><h3>Firefox extension</h3><div class="meta" data-meta>Firefox</div></div></div>
+            <p class="note">The browser extension needs Huddrin running on your computer.</p>
+            <a class="btn" data-asset="firefox" href="#download" aria-disabled="true">Download .xpi</a>
+          </article>
+          <article class="dl">
+            <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
+              <div><h3>What you need</h3><div class="meta">For AI on the computer</div></div></div>
+            <p class="note" style="margin:0">Huddrin uses <a href="https://ollama.com" rel="noopener">Ollama</a> (free) for its local AI and fetches speech models when you first need them. A graphics card makes it fast; it also runs on the processor.</p>
+          </article>
+        </div>
+        <div class="after">
+          <span id="dl-version">Loading the latest release…</span>
+          <a id="dl-sums" href="#download" hidden>SHA256 checksums</a>
+          <a id="dl-all" href="#download" hidden>All releases</a>
+        </div>
+      </section>
+    </div>
   </main>
+
   <footer>
-    Huddrin NIO. Models stay on your devices. Kokoro-82M is Apache 2.0. The keyboard word list (wordfreq) and the offline dictionary (Wiktionary via Kaikki.org) are CC BY-SA 4.0. Whisper and Ollama are installed by you, not sold here.
+    <div class="wrap">
+      <span>Huddrin NIO · Say it messy. Read it clear.</span>
+      <span>Local-first, in 12 languages.</span>
+    </div>
   </footer>
+
   <script>
-    const PLACEHOLDER = "OWNER/huddrin";
+    (function () {
+      "use strict";
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    function releaseRepo() {
-      const meta = document.querySelector('meta[name="huddrin-release-repo"]');
-      const configured = (meta && meta.content || "").trim();
-      const fromQuery = new URLSearchParams(location.search).get("repo") || "";
-      if (fromQuery.indexOf("/") > 0) return fromQuery.trim();
-      if (configured && configured.indexOf("OWNER") === -1) return configured;
-      const host = location.hostname;
-      if (host.endsWith(".github.io")) {
-        const owner = host.slice(0, -".github.io".length);
-        const parts = location.pathname.split("/").filter(Boolean);
-        if (owner && parts.length) return owner + "/" + parts[0];
-      }
-      return configured || PLACEHOLDER;
-    }
+      // Sticky bar border once the page scrolls.
+      var top = document.getElementById("top");
+      window.addEventListener("scroll", function () { top.classList.toggle("scrolled", window.scrollY > 8); }, { passive: true });
 
-    function formatBytes(n) {
-      if (!n && n !== 0) return "";
-      const units = ["B", "KB", "MB", "GB"];
-      let v = n;
-      let i = 0;
-      while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
-      return (i === 0 ? v : v.toFixed(1)) + " " + units[i];
-    }
+      // ---- Hero demo: messy speech -> clean text, in each language. f = filler, x = taken back.
+      var DEMO = [
+        { code: "EN", lang: "en", said: [["um, so,", "f"], ["can we meet at", ""], ["three, no,", "x"], ["at four?", ""]], typed: "Can we meet at four?" },
+        { code: "ES", lang: "es", said: [["eh, pues…", "f"], ["¿quedamos a las", ""], ["tres? no, mejor a las", "x"], ["cuatro?", ""]], typed: "¿Quedamos a las cuatro?" },
+        { code: "JA", lang: "ja", said: [["えーと、あの…", "f"], ["三時に会おう、いや、", "x"], ["四時に", ""]], typed: "四時に会おう。" },
+        { code: "DE", lang: "de", said: [["ähm, also…", "f"], ["wir treffen uns", ""], ["um drei, nein,", "x"], ["um vier", ""]], typed: "Wir treffen uns um vier." },
+        { code: "AR", lang: "ar", dir: "rtl", said: [["يعني…", "f"], ["نلتقي", ""], ["الساعة الثالثة، لا،", "x"], ["الساعة الرابعة", ""]], typed: "نلتقي الساعة الرابعة." },
+        { code: "ZH", lang: "zh", said: [["嗯，那个……", "f"], ["我们", ""], ["三点见，不对，", "x"], ["四点", ""]], typed: "我们四点见。" },
+        { code: "FR", lang: "fr", said: [["euh, du coup…", "f"], ["on se voit", ""], ["à trois heures, non,", "x"], ["à quatre", ""]], typed: "On se voit à quatre heures." },
+        { code: "KO", lang: "ko", said: [["음, 그러니까…", "f"], ["세 시에 보자, 아니,", "x"], ["네 시에", ""]], typed: "네 시에 보자." },
+        { code: "PT", lang: "pt", said: [["hum, então…", "f"], ["vemo-nos", ""], ["às três, não,", "x"], ["às quatro", ""]], typed: "Vemo-nos às quatro." },
+        { code: "RU", lang: "ru", said: [["э-э, ну…", "f"], ["давай встретимся", ""], ["в три, нет,", "x"], ["в четыре", ""]], typed: "Давай встретимся в четыре." },
+        { code: "IT", lang: "it", said: [["ehm, cioè…", "f"], ["ci vediamo", ""], ["alle tre, no,", "x"], ["alle quattro", ""]], typed: "Ci vediamo alle quattro." },
+        { code: "NL", lang: "nl", said: [["eh, nou…", "f"], ["we zien elkaar", ""], ["om drie uur, nee,", "x"], ["om vier uur", ""]], typed: "We zien elkaar om vier uur." }
+      ];
+      var saidEl = document.getElementById("demo-said");
+      var typedEl = document.getElementById("demo-typed");
+      var codeEl = document.getElementById("demo-code");
+      var langsEl = document.getElementById("demo-langs");
+      var current = 0, timer = null, userPicked = false;
 
-    function pick(assets, test) {
-      return assets.find(function (asset) { return test(asset.name || ""); }) || null;
-    }
-
-    const repo = releaseRepo();
-    const scriptUrl = new URL("install.sh", location.href).href;
-    const linuxCmd = "curl -fsSL " + scriptUrl + " | HUDDRIN_REPO=" + repo + " sh";
-    document.getElementById("linux-cmd").textContent = linuxCmd;
-
-    document.querySelectorAll("[data-demo]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        const name = button.getAttribute("data-demo");
-        document.querySelectorAll("[data-demo]").forEach(function (other) {
-          const on = other === button;
-          other.classList.toggle("primary", on);
-          other.setAttribute("aria-selected", on ? "true" : "false");
-        });
-        document.querySelectorAll("[data-demo-panel]").forEach(function (panel) {
-          panel.hidden = panel.getAttribute("data-demo-panel") !== name;
-        });
+      DEMO.forEach(function (d, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = d.code; b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-label", "Show the example in " + new Intl.DisplayNames(["en"], { type: "language" }).of(d.lang));
+        b.addEventListener("click", function () { userPicked = true; stop(); show(i, true); });
+        langsEl.appendChild(b);
       });
-    });
 
-    document.getElementById("copy-cmd").addEventListener("click", function () {
-      const done = function () { document.getElementById("copy-cmd").textContent = "Copied"; };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(linuxCmd).then(done).catch(function () {});
+      function render(d) {
+        saidEl.textContent = "";
+        d.said.forEach(function (part, j) {
+          var s = document.createElement("span");
+          if (part[1]) s.className = part[1];
+          s.textContent = part[0];
+          saidEl.appendChild(s);
+          if (j < d.said.length - 1 && d.lang !== "ja" && d.lang !== "zh") saidEl.appendChild(document.createTextNode(" "));
+        });
+        typedEl.textContent = d.typed;
+        [saidEl, typedEl].forEach(function (el) { el.lang = d.lang; el.dir = d.dir || "ltr"; });
+        codeEl.textContent = d.code;
+        Array.prototype.forEach.call(langsEl.children, function (b, k) { b.setAttribute("aria-pressed", String(k === current)); });
       }
-    });
+      function show(i, instant) {
+        current = i;
+        if (instant || reduce) { render(DEMO[i]); return; }
+        saidEl.classList.add("out"); typedEl.classList.add("out");
+        setTimeout(function () { render(DEMO[i]); saidEl.classList.remove("out"); typedEl.classList.remove("out"); }, 350);
+      }
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+      show(0, true);
+      if (!reduce) timer = setInterval(function () { if (!userPicked && !document.hidden) show((current + 1) % DEMO.length); }, 3600);
 
-    function linkHero(id, href) {
-      const node = document.getElementById(id);
-      if (href) node.href = href;
-    }
-
-    function addCard(parent, asset, title, detail) {
-      const a = document.createElement("a");
-      a.className = "dl";
-      a.href = asset ? asset.browser_download_url : "#downloads";
-      if (!asset) a.setAttribute("aria-disabled", "true");
-      const b = document.createElement("b");
-      b.textContent = title;
-      const span = document.createElement("span");
-      span.textContent = asset ? (detail + " · " + formatBytes(asset.size)).replace(/^ · /, "") : "Not in the latest release yet";
-      a.appendChild(b);
-      a.appendChild(span);
-      parent.appendChild(a);
-      return a;
-    }
-
-    const meta = document.getElementById("release-meta");
-    const list = document.getElementById("download-list");
-
-    if (!repo || repo.indexOf("OWNER") !== -1) {
-      meta.textContent = "Set huddrin-release-repo in index.html to owner/name, then the buttons fill from releases/latest.";
-    } else {
-      fetch("https://api.github.com/repos/" + repo + "/releases/latest", {
-        headers: { "Accept": "application/vnd.github+json" }
-      }).then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      }).then(function (data) {
-        const assets = data.assets || [];
-        const linux = pick(assets, function (name) { return /huddrin-linux-x64.*\.tar\.gz$/.test(name); });
-        const windows = pick(assets, function (name) { return /huddrin-windows-x64.*\.exe$/.test(name); });
-        const android = pick(assets, function (name) { return /\.apk$/.test(name); });
-        const chrome = pick(assets, function (name) { return /chrome.*\.zip$/.test(name); });
-        const firefox = pick(assets, function (name) { return /\.xpi$/.test(name); });
-        const sums = pick(assets, function (name) { return name === "SHA256SUMS.txt"; });
-        const when = data.published_at ? new Date(data.published_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
-        meta.textContent = (data.tag_name || "Latest") + (when ? " · " + when : "") + " · " + repo;
-        linkHero("hero-linux", linux && linux.browser_download_url);
-        linkHero("hero-windows", windows && windows.browser_download_url);
-        linkHero("hero-android", android && android.browser_download_url);
-        addCard(list, linux, "Linux", "tarball · install.sh inside");
-        addCard(list, windows, "Windows", "huddrin-windows-x64.exe");
-        addCard(list, android, "Android", "companion APK");
-        addCard(list, chrome, "Chrome", "unpacked extension zip");
-        addCard(list, firefox, "Firefox", ".xpi");
-        if (sums) addCard(list, sums, "SHA256SUMS", "checksums");
-      }).catch(function () {
-        meta.textContent = "Couldn't read releases/latest for " + repo + ". The Linux command above still works once a release exists.";
+      // ---- Immersion: "I overslept and missed the train", for an English speaker.
+      var LEARN = [
+        { tab: "Español", lang: "es", before: "Me quedé dormido y ", word: "perdí", after: " el tren.", w: "perder", rd: "", m: "to miss (a train, a bus); also to lose", hook: "The train is lost to you: it left without you.", tr: "I overslept and missed the train." },
+        { tab: "日本語", lang: "ja", before: "寝坊して、電車に", word: "乗り遅れた", after: "。", w: "乗り遅れる", rd: "noriokureru", m: "to miss a train or a bus", hook: "乗る (to ride) + 遅れる (to be late): late for the ride.", tr: "I overslept and missed the train." },
+        { tab: "Deutsch", lang: "de", before: "Ich habe verschlafen und den Zug ", word: "verpasst", after: ".", w: "verpassen", rd: "", m: "to miss (a train, a chance)", hook: "The train passed by, and you weren't on it.", tr: "I overslept and missed the train." },
+        { tab: "中文", lang: "zh", before: "我睡过头了，没", word: "赶上", after: "火车。", w: "赶上", rd: "gǎnshàng", m: "to catch in time", hook: "赶 (to hurry) + 上 (onto): hurry and get on. 没赶上: didn't make it.", tr: "I overslept and missed the train." },
+        { tab: "Français", lang: "fr", before: "Je ne me suis pas réveillé et j'ai ", word: "raté", after: " le train.", w: "rater", rd: "", m: "to miss (a train, a shot)", hook: "Like a shot that misses its target.", tr: "I overslept and missed the train." }
+      ];
+      var tabs = document.getElementById("learn-tabs");
+      var readEl = document.getElementById("learn-read");
+      function showLearn(i) {
+        var d = LEARN[i];
+        Array.prototype.forEach.call(tabs.children, function (b, k) { b.setAttribute("aria-selected", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+        readEl.lang = d.lang; readEl.textContent = "";
+        readEl.appendChild(document.createTextNode(d.before));
+        var mk = document.createElement("mark"); mk.textContent = d.word; readEl.appendChild(mk);
+        readEl.appendChild(document.createTextNode(d.after));
+        var w = document.getElementById("learn-w"); w.textContent = d.w; w.lang = d.lang;
+        document.getElementById("learn-rd").textContent = d.rd;
+        document.getElementById("learn-m").textContent = d.m;
+        document.getElementById("learn-hook").textContent = d.hook;
+        document.getElementById("learn-tr").textContent = "“" + d.tr + "”";
+      }
+      LEARN.forEach(function (d, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.setAttribute("role", "tab"); b.textContent = d.tab; b.lang = d.lang;
+        b.addEventListener("click", function () { showLearn(i); });
+        b.addEventListener("keydown", function (e) {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          var n = (i + (e.key === "ArrowRight" ? 1 : LEARN.length - 1)) % LEARN.length;
+          showLearn(n); tabs.children[n].focus();
+        });
+        tabs.appendChild(b);
       });
-    }
+      showLearn(0);
+
+      // ---- Downloads from the public release repo.
+      function releaseRepo() {
+        var meta = document.querySelector('meta[name="huddrin-release-repo"]');
+        var configured = (meta && meta.content || "").trim();
+        var q = new URLSearchParams(location.search).get("repo") || "";
+        if (q.indexOf("/") > 0) return q.trim();
+        if (configured && configured.indexOf("OWNER") === -1) return configured;
+        if (location.hostname.endsWith(".github.io")) {
+          var owner = location.hostname.slice(0, -".github.io".length);
+          var parts = location.pathname.split("/").filter(Boolean);
+          if (owner && parts.length) return owner + "/" + parts[0];
+        }
+        return "";
+      }
+      function size(n) {
+        if (!n) return "";
+        var u = ["B", "KB", "MB", "GB"], i = 0;
+        while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+        return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + " " + u[i];
+      }
+      function detectOS() {
+        var ua = navigator.userAgent || "";
+        if (/Android/i.test(ua)) return "android";
+        if (/Windows/i.test(ua)) return "windows";
+        if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+        if (/Macintosh|Mac OS X/i.test(ua)) return "mac";
+        if (/Linux|X11|CrOS/i.test(ua)) return "linux";
+        return "";
+      }
+      var os = detectOS();
+      var NAMES = { windows: "Windows", linux: "Linux", android: "Android" };
+      var heroBtn = document.getElementById("hero-dl");
+      var heroLabel = document.getElementById("hero-dl-label");
+      var heroFine = document.getElementById("hero-fine");
+      if (NAMES[os]) {
+        heroLabel.textContent = "Download for " + NAMES[os];
+        var mine = document.querySelector('.dl[data-os="' + os + '"]');
+        if (mine) { mine.classList.add("mine"); mine.querySelector("[data-asset]").classList.add("primary"); }
+      } else if (os === "ios" || os === "mac") {
+        heroFine.textContent = "Huddrin runs on Linux, Windows and Android. Open this page there to download.";
+      }
+
+      var repo = releaseRepo();
+      var pagesBase = location.hostname.endsWith(".github.io") ? location.origin + "/" + (location.pathname.split("/").filter(Boolean)[0] || "") : "";
+      var cmd = document.getElementById("linux-cmd");
+      if (pagesBase) cmd.textContent = "curl -fsSL " + pagesBase + "/install.sh | sh";
+      else if (repo) cmd.textContent = "curl -fsSL https://raw.githubusercontent.com/" + repo + "/main/install.sh | sh";
+      document.getElementById("copy-cmd").addEventListener("click", function (e) {
+        var btn = e.currentTarget;
+        (navigator.clipboard ? navigator.clipboard.writeText(cmd.textContent) : Promise.reject()).then(
+          function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1600); },
+          function () { var r = document.createRange(); r.selectNodeContents(cmd); var s = getSelection(); s.removeAllRanges(); s.addRange(r); });
+      });
+
+      var version = document.getElementById("dl-version");
+      if (!repo) { version.textContent = "Downloads appear here once the first release is published."; return; }
+      var all = document.getElementById("dl-all");
+      all.href = "https://github.com/" + repo + "/releases"; all.hidden = false;
+
+      fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (rel) {
+          var assets = rel.assets || [];
+          function pick(re) { return assets.find(function (a) { return re.test(a.name || ""); }) || null; }
+          var found = {
+            windows: pick(/huddrin-windows-x64.*\.exe$/),
+            linux: pick(/huddrin-linux-x64.*\.tar\.gz$/),
+            android: pick(/\.apk$/),
+            chrome: pick(/chrome.*\.zip$/),
+            firefox: pick(/\.xpi$/)
+          };
+          Object.keys(found).forEach(function (k) {
+            var a = found[k];
+            var btn = document.querySelector('[data-asset="' + k + '"]');
+            if (!btn) return;
+            if (a) {
+              btn.href = a.browser_download_url; btn.removeAttribute("aria-disabled");
+              var meta = btn.closest(".dl").querySelector("[data-meta]");
+              if (meta) meta.textContent += " · " + size(a.size);
+            } else {
+              btn.textContent = "Coming soon";
+            }
+          });
+          if (found[os]) heroBtn.href = found[os].browser_download_url;
+          var sums = pick(/^SHA256SUMS\.txt$/);
+          if (sums) { var s = document.getElementById("dl-sums"); s.href = sums.browser_download_url; s.hidden = false; }
+          var label = rel.name || rel.tag_name || "Latest release";
+          version.textContent = label + (rel.published_at ? " · " + new Date(rel.published_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
+        })
+        .catch(function () {
+          version.textContent = "The first release is on its way. Check back in a few minutes.";
+          Array.prototype.forEach.call(document.querySelectorAll("[data-asset]"), function (b) { b.textContent = "Coming soon"; });
+        });
+    })();
   </script>
 </body>
 </html>
