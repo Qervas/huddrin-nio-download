@@ -191,6 +191,12 @@
     .downloads .head { text-align: center; margin-bottom: 40px; }
     .downloads h2 { font-size: clamp(36px, 4.4vw, 56px); letter-spacing: -0.04em; margin: 0 0 10px; font-weight: 800; }
     .downloads .head p { color: var(--muted); font-size: 18px; margin: 0; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .beta { display: inline-flex; align-items: center; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: #f5b54a; background: rgba(245, 181, 74, 0.1); border: 1px solid rgba(245, 181, 74, 0.35); padding: 5px 12px; border-radius: 999px; }
+    .beta-note { display: flex; gap: 14px; align-items: flex-start; max-width: 760px; margin: 0 auto 28px; padding: 16px 20px; border: 1px solid rgba(245, 181, 74, 0.35); background: rgba(245, 181, 74, 0.06); border-radius: 16px; font-size: 15px; color: var(--muted); text-align: left; }
+    .beta-note svg { flex: none; width: 22px; height: 22px; color: #f5b54a; margin-top: 1px; }
+    .beta-note b { color: var(--text); }
+    .beta-note a { color: #f5b54a; }
     .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .dl { min-width: 0; display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--line-2); border-radius: 20px; padding: 24px; background: var(--bg-1); }
     .dl.mine { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, 0 20px 60px -30px rgba(62, 224, 162, 0.5); }
@@ -260,7 +266,7 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <span class="eyebrow">Your voice, in 12 languages</span>
+          <div class="tags"><span class="eyebrow">Your voice, in 12 languages</span><span class="beta" title="Early software: expect bugs, and features will change">Beta</span></div>
           <h1>Say it messy.<br /><span class="soft">Read it</span> clear.</h1>
           <p class="lede">Talk the way you think, and <b>clean text lands in the app you're using</b>, on your computer and your phone. Living in a new language? Huddrin explains any word, right where you meet it. <b>No account, and by default nothing leaves your devices.</b></p>
           <div class="actions">
@@ -270,7 +276,7 @@
             </a>
             <a class="btn" href="#download">All platforms</a>
           </div>
-          <p class="fine" id="hero-fine">Free · Linux, Windows, Android, Chrome and Firefox</p>
+          <p class="fine" id="hero-fine">Free beta · Linux, Windows, Android, Chrome and Firefox</p>
         </div>
 
         <div class="demo" aria-label="Example: messy speech becomes clean text">
@@ -438,10 +444,15 @@
           <h2 id="download-title">Get Huddrin</h2>
           <p id="dl-sub">Free. Start on your computer, then add your phone.</p>
         </div>
+        <div class="beta-note" role="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>
+          <div><b>Huddrin is in beta.</b> Expect bugs, and expect features to change a lot between versions. <span id="dl-report">Found something broken? Tell us.</span></div>
+        </div>
         <div class="grid">
           <article class="dl" data-os="windows">
             <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg></div>
               <div><h3>Windows</h3><div class="meta" data-meta>Windows 10 and 11, 64-bit</div></div></div>
+            <p class="note">Not code-signed yet: if SmartScreen warns you, choose More info, then Run anyway.</p>
             <a class="btn" data-asset="windows" href="#download" aria-disabled="true">Download</a>
           </article>
           <article class="dl" data-os="linux">
@@ -590,11 +601,14 @@
 
       // ---- Downloads from the public release repo.
       function releaseRepo() {
+        var valid = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
         var meta = document.querySelector('meta[name="huddrin-release-repo"]');
         var configured = (meta && meta.content || "").trim();
-        var q = new URLSearchParams(location.search).get("repo") || "";
-        if (q.indexOf("/") > 0) return q.trim();
-        if (configured && configured.indexOf("OWNER") === -1) return configured;
+        // A published page names its repo and ignores ?repo=: a link could otherwise make this page
+        // offer someone else's files as Huddrin. Only the unconfigured source copy takes it, to preview.
+        if (configured && configured.indexOf("OWNER") === -1) return valid.test(configured) ? configured : "";
+        var q = (new URLSearchParams(location.search).get("repo") || "").trim();
+        if (valid.test(q)) return q;
         if (location.hostname.endsWith(".github.io")) {
           var owner = location.hostname.slice(0, -".github.io".length);
           var parts = location.pathname.split("/").filter(Boolean);
@@ -646,6 +660,9 @@
       if (!repo) { version.textContent = "Downloads appear here once the first release is published."; return; }
       var all = document.getElementById("dl-all");
       all.href = "https://github.com/" + repo + "/releases"; all.hidden = false;
+      var report = document.getElementById("dl-report"), link = document.createElement("a");
+      link.rel = "noopener"; link.href = "https://github.com/" + repo + "/issues"; link.textContent = "Report a bug";
+      report.textContent = "Found something broken? "; report.appendChild(link); report.appendChild(document.createTextNode("."));
 
       fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
