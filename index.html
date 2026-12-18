@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="huddrin-release-repo" content="Qervas/huddrin-nio-download" />
+  <title>Huddrin NIO — Say it messy. Read it clear.</title>
+  <meta name="description" content="Local-first voice, reading and writing companion. Typeless cleans up what you say in your own language; Immersion helps in the one you are learning. Linux, Windows, your browser and Android. No account, no cloud relay." />
+  <style>
+    :root {
+      --bg: #090b10;
+      --bg-2: #10151c;
+      --ink: #f3efe6;
+      --muted: #a7b0bd;
+      --line: rgba(243, 239, 230, 0.12);
+      --accent: #3ee0a2;
+      --accent-ink: #06281c;
+      --warn: #f0c674;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 420px at 88% -10%, rgba(62, 224, 162, 0.16), transparent 60%),
+        radial-gradient(700px 380px at -10% 16%, rgba(120, 162, 255, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    a { color: inherit; }
+    .skip {
+      position: absolute;
+      left: 12px;
+      top: -40px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 8px 12px;
+      z-index: 5;
+    }
+    .skip:focus { top: 12px; }
+    header, main, footer { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 0 8px;
+    }
+    .mark { display: flex; gap: 10px; align-items: center; font-weight: 700; letter-spacing: -0.03em; }
+    .mark svg { display: block; }
+    nav { display: flex; gap: 18px; font-size: 14px; color: var(--muted); }
+    nav a { text-decoration: none; }
+    nav a:hover { color: var(--ink); }
+    .hero { padding: 54px 0 28px; }
+    .kicker {
+      color: var(--accent);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 14px;
+    }
+    h1 {
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      font-size: clamp(42px, 6vw, 76px);
+      line-height: 0.96;
+      font-weight: 560;
+      letter-spacing: -0.035em;
+      margin: 0 0 18px;
+      max-width: 14ch;
+    }
+    .lede { max-width: 46rem; color: var(--muted); font-size: 18px; margin: 0 0 28px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn, button.btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 12px 18px;
+      font: inherit;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
+    .btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+    .meta { color: var(--muted); font-size: 13px; min-height: 1.2em; }
+    section { padding: 28px 0; }
+    h2 {
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      font-size: 34px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin: 0 0 8px;
+    }
+    .sub { color: var(--muted); margin: 0 0 18px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    article {
+      background: rgba(16, 21, 28, 0.86);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      min-height: 160px;
+    }
+    article h3 { margin: 10px 0 6px; font-size: 17px; letter-spacing: -0.02em; }
+    article p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .glyph { width: 28px; height: 28px; color: var(--accent); }
+    .modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .modes article { min-height: 0; }
+    .modes .tag { display: inline-block; color: var(--accent); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .modes h3 { font-size: 20px; }
+    .privacy {
+      border-radius: 22px;
+      padding: 22px;
+      background: linear-gradient(180deg, rgba(62, 224, 162, 0.1), rgba(16, 21, 28, 0.4));
+      border: 1px solid rgba(62, 224, 162, 0.28);
+    }
+    .privacy strong { color: var(--ink); }
+    .privacy p { max-width: 72ch; }
+    .cmd {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: #07090d;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 12px 12px 14px;
+      margin: 14px 0;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+    .downloads { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .demo-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .demo-stage {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: rgba(16, 21, 28, 0.86);
+    }
+    .demo-stage p { color: var(--muted); margin: 12px 0 0; }
+    .mock-island, .mock-phone {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #07090d;
+      border: 1px solid var(--line);
+    }
+    .mock-island { flex-wrap: wrap; }
+    .mock-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--accent); }
+    .mock-bars { display: inline-flex; gap: 3px; align-items: flex-end; height: 16px; }
+    .mock-bars i { display: block; width: 3px; background: var(--accent); border-radius: 2px; animation: rise 900ms ease-in-out infinite alternate; }
+    .mock-bars i:nth-child(1) { height: 5px; }
+    .mock-bars i:nth-child(2) { height: 11px; animation-delay: 120ms; }
+    .mock-bars i:nth-child(3) { height: 16px; animation-delay: 240ms; }
+    .mock-bars i:nth-child(4) { height: 9px; animation-delay: 80ms; }
+    .mock-bars i:nth-child(5) { height: 6px; animation-delay: 200ms; }
+    .mock-phone { flex-direction: column; align-items: stretch; }
+    .mock-keys { color: var(--accent); font-weight: 700; }
+    .mock-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mock-chips span { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    .mock-chips span.on { border-color: rgba(62, 224, 162, 0.5); color: var(--ink); background: rgba(62, 224, 162, 0.12); }
+    .mock-lens { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #07090d; border: 1px solid var(--line); }
+    .mock-lens mark { background: rgba(62, 224, 162, 0.22); color: var(--ink); border-radius: 6px; padding: 1px 4px; }
+    .mock-peek { align-self: flex-start; max-width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid rgba(62, 224, 162, 0.28); font-size: 14px; }
+    .mock-peek b { color: var(--accent); }
+    .mock-peek small { display: block; color: var(--muted); font-size: 13px; }
+    @keyframes rise { from { transform: scaleY(0.45); } to { transform: scaleY(1); } }
+    .dl {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      background: var(--bg-2);
+    }
+    .dl b { font-size: 16px; }
+    .dl span { color: var(--muted); font-size: 13px; }
+    footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 800px) {
+      .grid, .downloads, .modes { grid-template-columns: 1fr; }
+      nav { display: none; }
+      .cmd { flex-direction: column; align-items: stretch; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#downloads">Skip to downloads</a>
+  <header>
+    <div class="mark">
+      <svg width="28" height="28" viewBox="0 0 128 128" aria-hidden="true">
+        <rect width="128" height="128" rx="28" fill="#0F172A"/>
+        <path d="M28 86 C46 50 82 50 100 86" fill="none" stroke="#3ee0a2" stroke-width="11" stroke-linecap="round"/>
+        <circle cx="64" cy="40" r="11" fill="#3ee0a2"/>
+      </svg>
+      Huddrin
+    </div>
+    <nav>
+      <a href="#modes">Modes</a>
+      <a href="#product">Product</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#downloads">Download</a>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <p class="kicker">Huddrin NIO 0.3 · Neural Input / Output</p>
+      <h1>Say it messy. Read it clear.</h1>
+      <p class="lede">Speak or type roughly, and clean text lands in the app you are using, on your PC and on your phone. Have any page, caption or photo read aloud or explained. Do it in your own language, or in one you are living in. No account, no cloud relay: one local Brain on your computer, and the phone can work on its own.</p>
+      <div class="row">
+        <a class="btn primary" id="hero-linux" href="#downloads">Get Huddrin for Linux</a>
+        <a class="btn" id="hero-windows" href="#downloads">Windows</a>
+        <a class="btn" id="hero-android" href="#downloads">Android</a>
+      </div>
+      <p class="meta" id="release-meta">Looking up the latest release…</p>
+    </div>
+
+    <section id="modes">
+      <h2>Two modes, one engine</h2>
+      <p class="sub">Pick one in Settings, on the desktop or in the phone's first-run cards. Everything below works in both.</p>
+      <div class="modes">
+        <article>
+          <span class="tag">Typeless</span>
+          <h3>Clean up what you say, in the same language</h3>
+          <p>Talk the way you think. Fillers, false starts and self-corrections come out, your own words stay. English stays English, Japanese stays Japanese, Arabic stays Arabic. Learning is off. On the phone it is "Just clean up my English".</p>
+        </article>
+        <article>
+          <span class="tag">Immersion</span>
+          <h3>Help in the language you are learning</h3>
+          <p>Twelve languages, in any direction: English, French, Spanish, German, Italian, Portuguese, Dutch, Russian, Arabic, Japanese, Chinese and Korean. Pick the one you speak and the one you are learning. Tap or hover a word for a plain meaning and a hook that sticks, write a draft in the language you are learning, and let the words you meet again graduate on their own. No flashcards.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="product">
+      <h2>What sits on your devices</h2>
+      <p class="sub">No account. No model weights in the download: models fetch to your own machine when you ask.</p>
+      <div class="grid">
+        <article>
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <h3>Typeless on the desktop</h3>
+          <p>Press Meta+Alt+D, speak, and the clean sentence is pasted into the window you were typing in. On KDE Plasma and GNOME (Wayland) the pill presses Ctrl+V through the desktop portal, so AZERTY and Dvorak work too. Meta+Alt+V polishes the highlighted text in any app. If nothing can paste, your words stay on the clipboard.</p>
+        </article>
+        <article>
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>
+          <h3>Clean text you can trust</h3>
+          <p>A Whisper transcript that is already clean is pasted as heard, with no model call. The rest goes through a lean local cleanup: 58 of 60 cases on a fixed eval, up from 38. A cleanup that fails or is cut short pastes your raw words, never half a sentence, and your old clipboard comes back only after a confirmed paste.</p>
+        </article>
+        <article>
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+          <h3>The phone keyboard</h3>
+          <p>A 57k-word lexicon (English and French so far) that follows the language of your sentence. Glide typing (93.0% top-1 on 2,000 usage-weighted words, synthetic gestures), next-word chips learned only on the phone, and autocorrect that leaves real words alone. Polish and Read are off in password, email and URL fields.</p>
+        </article>
+        <article>
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <h3>Camera Lens, offline</h3>
+          <p>Point at a menu or a sign: the phone reads it in about half a second. Tap a word for its meaning; French words answer instantly from a 20,752-entry glossary built into the app ("allions → aller"), with no network. Then your PC or the on-device model explains it in this sentence.</p>
+        </article>
+        <article>
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+          <h3>On-device AI</h3>
+          <p>LiteRT-LM runs Qwen3 0.6B (Fast, ~340 MB) or Gemma 4 E2B (Smart, ~2.3 GB) on the phone, on the GPU with a CPU fallback. Replies stream as they are written. Paired, your PC answers; when the PC is gone, the phone takes over at once instead of waiting out a timeout.</p>
+        </article>
+        <article>
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
+          <h3>Live Voice</h3>
+          <p>Talk to it like a person. A turn is one round trip: local Whisper, then a streamed reply, and each sentence is spoken as soon as it is complete. Hands-free ends your turn after 800 ms of quiet. Without the PC, the phone answers on its own.</p>
+        </article>
+        <article>
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
+          <h3>Dyslexia Reading Clarity</h3>
+          <p>Karaoke read-aloud in a dyslexia-friendly or hyperlegible typeface. Voices: Kokoro-82M and Piper on the PC, Phonon on the phone, or the system voice, so the phone can still speak when the PC is asleep.</p>
+        </article>
+        <article>
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/></svg>
+          <h3>Dynamic Island pill &amp; Live Captions</h3>
+          <p>A GTK4 pill on the top edge that hides itself. It holds dictation with a live mic meter and a quick ask, and shows Live Captions of what your computer plays, transcribed by local Whisper in your languages.</p>
+        </article>
+        <article>
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+          <h3>Browser &amp; anywhere else</h3>
+          <p>The browser extension suggests natural phrasing as you type, with a 5 s Undo and the browser's own Ctrl+Z. On the phone, select text in any app for Selection Lens. Windows pastes by itself too.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="demo">
+      <h2>See Huddrin in action</h2>
+      <p class="sub">Three quiet moments, sketched. Drop a recording in later; the page already shows the shape of each one.</p>
+      <div class="demo-tabs" role="tablist" aria-label="Demos">
+        <button type="button" class="btn primary" role="tab" id="tab-island" aria-controls="panel-island" data-demo="island" aria-selected="true">1. Desktop dictation</button>
+        <button type="button" class="btn" role="tab" id="tab-lens" aria-controls="panel-lens" data-demo="lens" aria-selected="false">2. Camera Lens, tap a word</button>
+        <button type="button" class="btn" role="tab" id="tab-keys" aria-controls="panel-keys" data-demo="keys" aria-selected="false">3. Glide &amp; next word</button>
+      </div>
+      <div class="demo-stage" id="panel-island" role="tabpanel" aria-labelledby="tab-island" data-demo-panel="island">
+        <div class="mock-island">
+          <span class="mock-dot"></span>
+          <strong>Listening</strong>
+          <span class="mock-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span>um, let's meet at three, no, at four</span>
+        </div>
+        <p>Meta+Alt+D: the pill chimes and shows a live mic meter. What you said lands in your chat as "Let's meet at four." Press it again to stop.</p>
+      </div>
+      <div class="demo-stage" id="panel-lens" role="tabpanel" aria-labelledby="tab-lens" data-demo-panel="lens" hidden>
+        <div class="mock-lens">
+          <span>Nous <mark>allions</mark> au marché afin de trouver du pain.</span>
+          <div class="mock-peek"><b>allions → aller</b> · verb · imperfect of aller<small>to go · offline, from the glossary in the app</small></div>
+        </div>
+        <p>The phone reads the photo, then a tap on any word answers at once, offline. Expressions come first ("afin de"), and agreed forms read through their lemma.</p>
+      </div>
+      <div class="demo-stage" id="panel-keys" role="tabpanel" aria-labelledby="tab-keys" data-demo-panel="keys" hidden>
+        <div class="mock-phone">
+          <div class="mock-draft">Bonjour je suis content</div>
+          <div class="mock-chips" aria-hidden="true"><span class="on">content</span><span>comment</span></div>
+        </div>
+        <p>Glide reads the sentence too: after "Bonjour je suis", a glide of <em>content</em> gives content, not comment. After a space, next-word chips offer what you usually write next, learned only on the phone.</p>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="privacy">
+        <h2>Local-first. No cloud relay.</h2>
+        <p>One Brain on your computer serves the desktop, the browser extension and the phone. The phone reaches it directly over your Wi-Fi, USB or Tailscale. There is no Huddrin server in between and no account, and only Huddrin's own extension may call the Brain. Models run locally by default (Ollama, Whisper and Kokoro on the PC, LiteRT-LM on the phone), or bring your own API key for a provider you already pay. Learned keyboard words and kept voice recordings stay out of cloud backups.</p>
+        <p>One exception, shown on screen when it applies: a phone without an on-device speech recognizer uses Android's default speech service, which may use Google. The public download is a compiled program. It contains no model weights and not the application source.</p>
+      </div>
+    </section>
+
+    <section id="downloads">
+      <h2>Download</h2>
+      <p class="sub" id="download-blurb">Release assets load from GitHub. Checksums ship as SHA256SUMS.txt.</p>
+      <div class="cmd">
+        <code id="linux-cmd">curl -fsSL …/install.sh | sh</code>
+        <button class="btn" id="copy-cmd" type="button">Copy</button>
+      </div>
+      <div class="downloads" id="download-list"></div>
+    </section>
+  </main>
+  <footer>
+    Huddrin NIO. Models stay on your devices. Kokoro-82M is Apache 2.0. The keyboard word list (wordfreq) and the offline dictionary (Wiktionary via Kaikki.org) are CC BY-SA 4.0. Whisper and Ollama are installed by you, not sold here.
+  </footer>
+  <script>
+    const PLACEHOLDER = "OWNER/huddrin";
+
+    function releaseRepo() {
+      const meta = document.querySelector('meta[name="huddrin-release-repo"]');
+      const configured = (meta && meta.content || "").trim();
+      const fromQuery = new URLSearchParams(location.search).get("repo") || "";
+      if (fromQuery.indexOf("/") > 0) return fromQuery.trim();
+      if (configured && configured.indexOf("OWNER") === -1) return configured;
+      const host = location.hostname;
+      if (host.endsWith(".github.io")) {
+        const owner = host.slice(0, -".github.io".length);
+        const parts = location.pathname.split("/").filter(Boolean);
+        if (owner && parts.length) return owner + "/" + parts[0];
+      }
+      return configured || PLACEHOLDER;
+    }
+
+    function formatBytes(n) {
+      if (!n && n !== 0) return "";
+      const units = ["B", "KB", "MB", "GB"];
+      let v = n;
+      let i = 0;
+      while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+      return (i === 0 ? v : v.toFixed(1)) + " " + units[i];
+    }
+
+    function pick(assets, test) {
+      return assets.find(function (asset) { return test(asset.name || ""); }) || null;
+    }
+
+    const repo = releaseRepo();
+    const scriptUrl = new URL("install.sh", location.href).href;
+    const linuxCmd = "curl -fsSL " + scriptUrl + " | HUDDRIN_REPO=" + repo + " sh";
+    document.getElementById("linux-cmd").textContent = linuxCmd;
+
+    document.querySelectorAll("[data-demo]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        const name = button.getAttribute("data-demo");
+        document.querySelectorAll("[data-demo]").forEach(function (other) {
+          const on = other === button;
+          other.classList.toggle("primary", on);
+          other.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        document.querySelectorAll("[data-demo-panel]").forEach(function (panel) {
+          panel.hidden = panel.getAttribute("data-demo-panel") !== name;
+        });
+      });
+    });
+
+    document.getElementById("copy-cmd").addEventListener("click", function () {
+      const done = function () { document.getElementById("copy-cmd").textContent = "Copied"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(linuxCmd).then(done).catch(function () {});
+      }
+    });
+
+    function linkHero(id, href) {
+      const node = document.getElementById(id);
+      if (href) node.href = href;
+    }
+
+    function addCard(parent, asset, title, detail) {
+      const a = document.createElement("a");
+      a.className = "dl";
+      a.href = asset ? asset.browser_download_url : "#downloads";
+      if (!asset) a.setAttribute("aria-disabled", "true");
+      const b = document.createElement("b");
+      b.textContent = title;
+      const span = document.createElement("span");
+      span.textContent = asset ? (detail + " · " + formatBytes(asset.size)).replace(/^ · /, "") : "Not in the latest release yet";
+      a.appendChild(b);
+      a.appendChild(span);
+      parent.appendChild(a);
+      return a;
+    }
+
+    const meta = document.getElementById("release-meta");
+    const list = document.getElementById("download-list");
+
+    if (!repo || repo.indexOf("OWNER") !== -1) {
+      meta.textContent = "Set huddrin-release-repo in index.html to owner/name, then the buttons fill from releases/latest.";
+    } else {
+      fetch("https://api.github.com/repos/" + repo + "/releases/latest", {
+        headers: { "Accept": "application/vnd.github+json" }
+      }).then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      }).then(function (data) {
+        const assets = data.assets || [];
+        const linux = pick(assets, function (name) { return /huddrin-linux-x64.*\.tar\.gz$/.test(name); });
+        const windows = pick(assets, function (name) { return /huddrin-windows-x64.*\.exe$/.test(name); });
+        const android = pick(assets, function (name) { return /\.apk$/.test(name); });
+        const chrome = pick(assets, function (name) { return /chrome.*\.zip$/.test(name); });
+        const firefox = pick(assets, function (name) { return /\.xpi$/.test(name); });
+        const sums = pick(assets, function (name) { return name === "SHA256SUMS.txt"; });
+        const when = data.published_at ? new Date(data.published_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+        meta.textContent = (data.tag_name || "Latest") + (when ? " · " + when : "") + " · " + repo;
+        linkHero("hero-linux", linux && linux.browser_download_url);
+        linkHero("hero-windows", windows && windows.browser_download_url);
+        linkHero("hero-android", android && android.browser_download_url);
+        addCard(list, linux, "Linux", "tarball · install.sh inside");
+        addCard(list, windows, "Windows", "huddrin-windows-x64.exe");
+        addCard(list, android, "Android", "companion APK");
+        addCard(list, chrome, "Chrome", "unpacked extension zip");
+        addCard(list, firefox, "Firefox", ".xpi");
+        if (sums) addCard(list, sums, "SHA256SUMS", "checksums");
+      }).catch(function () {
+        meta.textContent = "Couldn't read releases/latest for " + repo + ". The Linux command above still works once a release exists.";
+      });
+    }
+  </script>
+</body>
+</html>
