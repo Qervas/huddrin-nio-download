@@ -176,10 +176,15 @@
     .privacy h2 { font-size: clamp(32px, 4vw, 48px); letter-spacing: -0.035em; margin: 0 0 12px; font-weight: 800; }
     .privacy > p { color: var(--muted); font-size: 19px; margin: 0 auto 36px; max-width: 34em; }
     .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left; }
-    .three div { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
-    .three svg { width: 26px; height: 26px; color: var(--accent); }
-    .three h3 { margin: 12px 0 6px; font-size: 18px; }
-    .three p { margin: 0; color: var(--muted); font-size: 15px; }
+    .three div, .four div { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+    .three svg, .four svg { width: 26px; height: 26px; color: var(--accent); }
+    .three h3, .four h3 { margin: 12px 0 6px; font-size: 18px; }
+    .three p, .four p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Also inside */
+    .more { padding: 8px 0 24px; }
+    .more h2 { text-align: center; font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -0.03em; margin: 0 0 28px; font-weight: 800; }
+    .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 
     /* Downloads */
     .downloads { padding: 96px 0 40px; }
@@ -212,12 +217,13 @@
       .feature { padding: 64px 0; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .three { grid-template-columns: 1fr; }
+      .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .privacy { padding: 40px 22px; }
     }
     @media (max-width: 600px) {
       body { font-size: 16px; }
       .hero { padding-top: 44px; }
-      .grid { grid-template-columns: minmax(0, 1fr); }
+      .grid, .four { grid-template-columns: minmax(0, 1fr); }
       .demo, .panel { padding: 18px; }
       .btn { height: 50px; }
       .phone { width: 270px; }
@@ -379,9 +385,35 @@
         </div>
       </section>
 
+      <section class="more" aria-labelledby="more-title">
+        <h2 id="more-title">Also inside</h2>
+        <div class="four">
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
+            <h3>Live Voice</h3>
+            <p>Talk it through out loud. Each sentence of the answer is spoken as soon as it is ready.</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
+            <h3>Dyslexia Reading Clarity</h3>
+            <p>Read-aloud that lights up each word, in a dyslexia-friendly or hyperlegible typeface.</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>
+            <h3>Natural voices, offline</h3>
+            <p>Kokoro and Piper on the computer, Phonon on the phone. Words are read aloud even with no internet.</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/></svg>
+            <h3>Dynamic Island pill</h3>
+            <p>On Linux, a small pill at the top of the screen holds dictation, a quick ask and Live Captions.</p>
+          </div>
+        </div>
+      </section>
+
       <section class="privacy" id="privacy" aria-labelledby="privacy-title">
         <h2 id="privacy-title">Yours. Locally.</h2>
-        <p>Huddrin runs its AI on your own computer and phone. There is no Huddrin server in between, and nothing to sign up for.</p>
+        <p>Huddrin runs its AI on your own computer and phone. No cloud relay: there is no Huddrin server in between, and nothing to sign up for.</p>
         <div class="three">
           <div>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
